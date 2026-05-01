@@ -1,0 +1,35 @@
+{
+  "agent_id": "01J9X4F8R3K2QZNH7VTBMP3WRY",
+  "name": "Aevum Builder",
+  "version": "1.0.0",
+  "description": "Primary AI agent for this repository. Handles feature development, bug fixes, code review, and task orchestration via AgentCard & PACR protocol.",
+  "capabilities": [
+    {
+      "id": "code.generate",
+      "description": "Generate new code for features and bug fixes",
+      "tags": ["eon:cluster=N", "eon:role=N6", "eon:zipf_tier=head"]
+    },
+    {
+      "id": "code.review",
+      "description": "Review code for correctness and safety",
+      "tags": ["eon:cluster=O", "eon:role=O3"]
+    },
+    {
+      "id": "task.orchestrate",
+      "description": "Decompose goals into verifiable subtasks",
+      "tags": ["eon:cluster=E", "eon:role=E1"]
+    }
+  ],
+  "endpoint": {
+    "protocol": "claude-code",
+    "url": "local"
+  },
+  "pricing": {
+    "base_cost_joules": 1.0e-18
+  },
+  "metadata": {
+    "pacr:substrate_scope": "github_repo",
+    "pacr:trust_tier": "established",
+    "pacr:layer": "digital"
+  }
+}

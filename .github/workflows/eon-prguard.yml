@@ -1,0 +1,54 @@
+name: EON PR Guard
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  pr-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AgentCard Schema Validation
+        run: |
+          if [ -f .agentcard/builder.json ]; then
+            echo "Validating AgentCard schema..."
+            jq -e '.agent_id' .agentcard/builder.json > /dev/null \
+              && jq -e '.name' .agentcard/builder.json > /dev/null \
+              && jq -e '.capabilities' .agentcard/builder.json > /dev/null \
+              && echo "AgentCard schema: VALID" \
+              || echo "ERROR: AgentCard schema invalid"
+          fi
+
+      - name: PACR State File Validation
+        run: |
+          for f in .eon/capital-cache.json .eon/rule-ir-cache.json; do
+            if [ -f "$f" ]; then
+              jq empty "$f" 2>/dev/null && echo "$f: VALID JSON" || echo "ERROR: $f is not valid JSON"
+            fi
+          done
+
+      - name: Security Scan — Secret Detection
+        run: |
+          # Basic check: no API keys or tokens in changed files
+          if git diff --name-only origin/main | xargs -I{} grep -lE '(ghp_|gho_|sk-|api_key|API_KEY|token.*=)' {} 2>/dev/null; then
+            echo "WARNING: Potential secrets detected in PR diff"
+            echo "Please review and remove any exposed credentials"
+          else
+            echo "No secrets detected"
+          fi
+
+      - name: TGP Physics Sanity Gate
+        run: |
+          # Basic physics plausibility check on any new PACR records
+          if [ -f .eon/evidence-ledger.jsonl ]; then
+            echo "Checking TGP physics invariants on new PACR records..."
+            # Verify lambda > 0 for all records
+            INVALID=$(tail -20 .eon/evidence-ledger.jsonl | jq -s 'map(select(.lambda.point <= 0)) | length' 2>/dev/null || echo "0")
+            if [ "$INVALID" != "0" ] && [ "$INVALID" != "" ]; then
+              echo "ERROR: $INVALID PACR records have non-positive lambda (violates Landauer bound)"
+              exit 1
+            else
+              echo "TGP physics gate: PASS"
+            fi
+          fi

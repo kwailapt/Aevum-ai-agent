@@ -1,0 +1,7 @@
+{
+  "skills": [],
+  "_meta": {
+    "version": "1.0.0",
+    "principle": "Human-readable skill registry generated from .eon/capital-cache.json. Trust Tiers: candidate -> verified -> default. Skills auto-upgrade via Capital Cache Trust Tier."
+  }
+}

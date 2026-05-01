@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "agent_id": "01J9X4F8R3K2QZNH7VTBMP3WRY",
+  "initialized_at": "2026-05-01T00:00:00Z",
+  "capital_cache_entries": 0,
+  "rule_ir_signatures": 0,
+  "evidence_ledger_count": 0,
+  "trust_tier": "established",
+  "substrate_scope": "github_repo"
+}
